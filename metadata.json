@@ -1,0 +1,6 @@
+{
+  "name": "Gallery",
+  "description": "Gallery offline photo gallery app with albums, favorites, PIN-locked Secure Folder, photo editor, cutout studio, stories with music, PDF export, custom backgrounds, and offline pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

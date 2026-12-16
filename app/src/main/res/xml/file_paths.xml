@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="gallery_media" path="gallery_media/" />
+    <files-path name="gallery_videos" path="gallery_videos/" />
+    <files-path name="generated_pdfs" path="generated_pdfs/" />
+    <cache-path name="shared_cache" path="shared_cache/" />
+</paths>
