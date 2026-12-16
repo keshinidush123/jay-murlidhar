@@ -28,8 +28,34 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # android-actions/setup-android (v3 and v4) is deliberately NOT used here.
+      # On the current ubuntu-latest image it finds cmdline-tools 16.0, prints
+      # "Wrong version in preinstalled sdkmanager", downloads the old
+      # commandlinetools-linux-12266719 archive and then dies on
+      # `sdkmanager tools` with exit code 1. The runner image already ships a
+      # complete Android SDK, so we just use it and install what the project needs.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager | head -n 1)"
+          fi
+          echo "Android SDK root: $SDK_ROOT"
+          echo "sdkmanager: $SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          # `yes |` makes `yes` die with SIGPIPE once sdkmanager exits, so pipefail
+          # must be off for this one line or the step would fail for no reason.
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platform-tools" "platforms;android-36.1" "build-tools;36.1.0"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --list_installed
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
