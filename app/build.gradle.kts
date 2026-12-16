@@ -70,6 +70,13 @@ android {
   }
 }
 
+// Robolectric 4.16 runs the unit tests on Android SDK 36 (this project's targetSdk)
+// and needs to reflect into JDK internals to do it, so the test JVM must open them.
+// The tests themselves also need a JDK 21 JVM: SDK 36 is compiled for Java 21.
+tasks.withType<Test>().configureEach {
+  jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
+}
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 // to match the convention used in Web projects.
 secrets {
